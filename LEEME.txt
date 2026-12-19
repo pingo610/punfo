@@ -1,0 +1,4 @@
+1. Sube TODOS estos archivos juntos a tu repositorio de GitHub (selector de Archivos, selecciona todos).
+2. En GitHub: Add file > Create new file. En el nombre escribe: functions/subscribe.js y pega el código 1 del chat. Commit.
+3. Repite con: functions/send.js y el código 2.
+4. Despliega en Netlify y sigue con las variables de entorno.

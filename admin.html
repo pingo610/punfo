@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8"><title>Pingo admin</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<style>
+body{margin:0;padding:20px;font-family:"Trebuchet MS",system-ui,sans-serif;background:#1a0b3d;color:#fff4dc}
+main{max-width:480px;margin:0 auto}
+h1{margin:0 0 14px;color:#ffd21f}
+label{display:block;margin:12px 0 4px;font-weight:700}
+input,select,textarea{width:100%;font:inherit;padding:10px;border-radius:12px;border:3px solid #fff4dc;background:#2a1360;color:#fff4dc}
+button{margin-top:16px;width:100%;font:inherit;font-weight:800;padding:14px;border-radius:14px;border:3px solid #fff4dc;background:#ff3d8b;color:#fff}
+#r{margin-top:14px;font-weight:700}
+</style></head><body><main>
+<h1>Enviar alerta</h1>
+<label for="s">Clave (SEND_SECRET)</label><input id="s" type="password" autocomplete="off">
+<label for="g">Juego</label>
+<select id="g"><option value="brainrot">Steal a Brainrot</option><option value="garden">Grow a Garden</option></select>
+<label for="t">Título</label><input id="t" value="Evento raro">
+<label for="b">Mensaje</label><textarea id="b" rows="3">Ya está disponible. ¡Entra ahora!</textarea>
+<button id="go">Enviar</button>
+<div id="r"></div>
+</main>
+<script>
+document.getElementById("go").onclick=async function(){
+ var r=document.getElementById("r");r.textContent="Enviando…";
+ try{
+  var x=await fetch("/api/send",{method:"POST",headers:{"x-secret":document.getElementById("s").value},
+   body:JSON.stringify({game:document.getElementById("g").value,title:document.getElementById("t").value,body:document.getElementById("b").value})});
+  if(x.status===401){r.textContent="Clave incorrecta.";return}
+  var j=await x.json();r.textContent="Enviada a "+j.sent+" dispositivo(s).";
+ }catch(e){r.textContent="Error al enviar. Revisa que el sitio esté desplegado."}
+};
+</script></body></html>

@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Pingo: alertas de Roblox</title>
+<link rel="manifest" href="/manifest.json">
+<link rel="apple-touch-icon" href="/icon-192.png">
+<meta name="theme-color" content="#7a3cff">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+:root{--bg:#fff7e8;--ink:#2a1650;--card:#ffffff;--mut:#6b5a8a;--pink:#ff3d8b;--lime:#7dff3a;--cyan:#16d9ff;--yel:#ffd21f;--viol:#7a3cff;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#1a0b3d;--ink:#fff4dc;--card:#2a1360;--mut:#b9a6e6}}
+:root[data-theme="dark"]{--bg:#1a0b3d;--ink:#fff4dc;--card:#2a1360;--mut:#b9a6e6}
+*{box-sizing:border-box}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Baloo 2","Trebuchet MS",system-ui,sans-serif;line-height:1.35}
+main{max-width:560px;margin:0 auto;padding:18px 16px 40px}
+h1{font-size:2.4rem;margin:0;line-height:1;letter-spacing:-.5px;background:linear-gradient(90deg,var(--pink),var(--yel),var(--cyan));-webkit-background-clip:text;background-clip:text;color:transparent}
+.sub{color:var(--mut);margin:6px 0 18px}
+h2{font-size:1.15rem;margin:22px 0 10px}
+.game{display:flex;align-items:center;gap:12px;background:var(--card);border:3px solid var(--ink);border-radius:18px;padding:12px;margin-bottom:10px;box-shadow:4px 4px 0 var(--c)}
+.game.off{opacity:.55;box-shadow:none}
+.ico{width:46px;height:46px;border-radius:14px;background:var(--c);display:grid;place-items:center;font-size:1.5rem;flex:none;border:3px solid var(--ink)}
+.gi{flex:1;min-width:0}.gi b{display:block}.gi small{color:var(--mut)}
+.sw{position:relative;width:54px;height:32px;flex:none}
+.sw input{position:absolute;inset:0;width:100%;height:100%;opacity:0;margin:0;cursor:pointer}
+.sw span{position:absolute;inset:0;border-radius:99px;background:#b9b3c9;border:3px solid var(--ink);transition:.2s}
+.sw span::after{content:"";position:absolute;top:2px;left:2px;width:22px;height:22px;border-radius:50%;background:#fff;border:3px solid var(--ink);transition:.2s}
+.sw input:checked+span{background:var(--lime)}
+.sw input:checked+span::after{transform:translateX(22px)}
+.sw input:focus-visible+span{outline:3px solid var(--viol);outline-offset:2px}
+.soon{border-style:dashed;box-shadow:none;opacity:.8}
+.tag{font-size:.75rem;background:var(--yel);color:#2a1650;border:2px solid #2a1650;border-radius:99px;padding:2px 8px;font-weight:700}
+.bar{display:flex;gap:8px;flex-wrap:wrap}
+button{font:inherit;font-weight:800;border:3px solid var(--ink);border-radius:14px;padding:10px 14px;background:var(--pink);color:#fff;cursor:pointer;box-shadow:3px 3px 0 var(--ink)}
+button:active{transform:translate(2px,2px);box-shadow:1px 1px 0 var(--ink)}
+button.alt{background:var(--cyan);color:#2a1650}
+button:focus-visible{outline:3px solid var(--viol);outline-offset:2px}
+.msg{background:var(--card);border:3px dashed var(--mut);border-radius:14px;padding:10px 12px;margin-top:12px;font-size:.92rem}
+.ev{display:flex;gap:10px;align-items:center;background:var(--card);border-left:8px solid var(--c);border-radius:12px;padding:10px 12px;margin-bottom:8px}
+.ev b{display:block}.ev small{color:var(--mut)}
+.empty{color:var(--mut);text-align:center;padding:16px;border:3px dashed var(--mut);border-radius:14px}
+</style>
+</head>
+<body>
+<main>
+<h1>Pingo</h1>
+<p class="sub">Alertas de eventos raros de Roblox. Pocas, pero buenas.</p>
+
+<div class="bar">
+<button id="enable">Activar notificaciones</button>
+<button id="test" class="alt">Simular evento raro</button>
+</div>
+<div class="msg" id="status"></div>
+
+<h2>Tus juegos</h2>
+<div id="games"></div>
+
+<h2>Alertas recientes</h2>
+<div id="feed"></div>
+</main>
+
+<script>
+var GAMES=[
+{id:"brainrot",name:"Steal a Brainrot",ico:"🧠",c:"#ff3d8b",ev:["Llegó un Brainrot Secreto","Evento de lluvia de dinero","Tienda con ítem limitado"]},
+{id:"garden",name:"Grow a Garden",ico:"🌱",c:"#7dff3a",ev:["Semilla rara en la tienda","Clima especial activo","Evento de mascotas por tiempo limitado"]},
+{id:"mine",name:"Más juegos",ico:"➕",c:"#16d9ff",ev:[],soon:"Pide el tuyo"}
+];
+var state={on:{brainrot:true,garden:true},feed:[]};
+try{var s=localStorage.getItem("pingo");if(s)state=JSON.parse(s)}catch(e){}
+function save(){try{localStorage.setItem("pingo",JSON.stringify(state))}catch(e){}}
+function $(i){return document.getElementById(i)}
+function renderGames(){
+ var h="";
+ GAMES.forEach(function(g){
+  if(g.soon){h+='<div class="game soon" style="--c:'+g.c+'"><div class="ico" style="--c:'+g.c+'">'+g.ico+'</div><div class="gi"><b>'+g.name+'</b><small>Pronto: tus videos y directos</small></div><span class="tag">Próximamente</span></div>';return}
+  var on=!!state.on[g.id];
+  h+='<div class="game'+(on?'':' off')+'" style="--c:'+g.c+'"><div class="ico" style="--c:'+g.c+'">'+g.ico+'</div><div class="gi"><b>'+g.name+'</b><small>'+(on?'Alertas activas':'Silenciado')+'</small></div><label class="sw"><input type="checkbox" data-id="'+g.id+'" aria-label="Alertas de '+g.name+'"'+(on?' checked':'')+'><span></span></label></div>';
+ });
+ $("games").innerHTML=h;
+ Array.prototype.forEach.call(document.querySelectorAll("input[data-id]"),function(i){
+  i.onchange=function(){state.on[i.dataset.id]=i.checked;save();renderGames();sync()}
+ });
+}
+function renderFeed(){
+ if(!state.feed.length){$("feed").innerHTML='<div class="empty">Aún no hay alertas. Toca “Simular evento raro” para ver cómo llegan.</div>';return}
+ $("feed").innerHTML=state.feed.map(function(e){return '<div class="ev" style="--c:'+e.c+'"><span style="font-size:1.6rem">'+e.ico+'</span><div><b>'+e.t+'</b><small>'+e.g+' · '+e.h+'</small></div></div>'}).join("");
+}
+function setStatus(){
+ var m;
+ if(!("Notification" in window))m="Este navegador no permite notificaciones. En iPhone/iPad instala la app en la pantalla de inicio (iOS 16.4 o superior).";
+ else if(Notification.permission==="granted")m="Notificaciones activadas. Recibirás alertas de los juegos que no silencies.";
+ else if(Notification.permission==="denied")m="Bloqueaste las notificaciones. Actívalas en los ajustes del navegador o de la app.";
+ else m="Toca “Activar notificaciones” para recibir alertas.";
+ $("status").textContent=m;
+}
+function b64(s){var p="=".repeat((4-s.length%4)%4),r=atob((s+p).replace(/-/g,"+").replace(/_/g,"/"));return Uint8Array.from(r,function(c){return c.charCodeAt(0)})}
+async function sync(){
+ try{var reg=await navigator.serviceWorker.ready,sub=await reg.pushManager.getSubscription();if(!sub)return;
+ await fetch("/api/subscribe",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({sub:sub,games:Object.keys(state.on).filter(function(k){return state.on[k]})})})}catch(e){}
+}
+async function enable(){
+ try{
+  if(!("serviceWorker" in navigator)||!("PushManager" in window)){setStatus();return}
+  var p=await Notification.requestPermission();
+  if(p==="granted"){var reg=await navigator.serviceWorker.ready,sub=await reg.pushManager.getSubscription();
+   if(!sub){var k=(await (await fetch("/api/subscribe")).json()).key;sub=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:b64(k)})}
+   await sync()}
+ }catch(e){$("status").textContent="No se pudo activar el push. Instala la app en la pantalla de inicio y revisa la configuración del servidor.";return}
+ setStatus();
+}
+$("enable").onclick=enable;
+if("serviceWorker" in navigator)navigator.serviceWorker.register("/sw.js").catch(function(){});
+$("test").onclick=function(){
+ var act=GAMES.filter(function(g){return state.on[g.id]&&g.ev.length});
+ if(!act.length){$("status").textContent="Todos tus juegos están silenciados. Activa al menos uno para recibir alertas.";return}
+ var g=act[Math.floor(Math.random()*act.length)];
+ var t=g.ev[Math.floor(Math.random()*g.ev.length)];
+ var d=new Date();
+ state.feed.unshift({t:t,g:g.name,ico:g.ico,c:g.c,h:d.getHours()+":"+("0"+d.getMinutes()).slice(-2)});
+ state.feed=state.feed.slice(0,10);save();renderFeed();
+ try{if(Notification.permission==="granted")new Notification(g.name,{body:t})}catch(e){}
+ setStatus();
+};
+renderGames();renderFeed();setStatus();
+</script>
+</body>
+</html>
